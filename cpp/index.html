@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>C++ for Python Programmers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="menuBtn" aria-label="Lessons">☰</button>
+  <div class="logo"><b>C++</b><i>⇄</i>py<span class="full"> · tutor</span></div>
+  <div class="prog"><div class="bar"><div id="progBar"></div></div><small id="progTxt"></small></div>
+  <button class="ib" id="cheatBtn" title="Cheat sheet">📋</button>
+  <button class="ib" id="keyBtn" title="AI settings">🔑</button>
+  <button class="ib" id="themeBtn" title="Theme">☀️</button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="map" id="nav"><h4>Route map</h4><ul class="stations" id="stations"></ul></nav>
+  <main>
+    <div class="hero">
+<pre class="deco">for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        dp[i][j] = min(dp[i-1][j],
+                       dp[i][j-1]) + a[i][j];
+priority_queue&lt;pair&lt;ll,int&gt;&gt; pq;
+vector&lt;vector&lt;int&gt;&gt; adj(n);
+while (!q.empty()) { ... }</pre>
+      <h1>C++ for <span>Python programmers</span></h1>
+      <p>Sixteen compact lessons from your first <code>main()</code> to BFS. Every idea is shown next to the Python you already know, with quizzes to predict the output, bugs to hunt, and labs to play with. Ask the AI tutor whenever something's unclear.</p>
+      <div class="chips"><span class="chip">C++17</span><span class="chip">🐍 ⇄ ⚡ side by side</span><span class="chip">algorithm-ready</span><span class="chip">works offline*</span></div>
+    </div>
+    <div id="lessons"></div>
+    <p style="color:var(--mut);font-size:13px">*Lessons work offline once loaded. The AI tutor needs internet. AI answers come from your OpenRouter model and can be wrong, so test code in a compiler.</p>
+  </main>
+</div>
+
+<button class="fab" id="fab">✨ Ask AI</button>
+<aside class="drawer" id="drawer">
+  <div class="dh"><b>✨ C++ tutor</b><span class="keybadge" id="keyState"></span><button class="ib" id="keyBtn2" onclick="document.getElementById('keyBtn').click()">🔑</button><button class="ib" id="clearChat" title="New chat">🗑</button><button class="ib" id="closeChat">✕</button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="compose"><textarea id="q" placeholder="Ask anything about C++…"></textarea><button id="sendBtn">➤</button></div>
+</aside>
+
+<div class="modal" id="settings"><div class="mc">
+  <h3 style="margin-top:0">🔑 AI settings (OpenRouter)</h3>
+  <p style="font-size:14px;color:var(--mut)">Paste your keys from <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a>. Key 1 is used first. If it hits a rate limit or runs out (429/402) or is rejected, the tutor automatically switches to Key 2.</p>
+  <label>Key 1 (Hark 1)</label><input id="k1" type="password" autocomplete="off" placeholder="sk-or-v1-…">
+  <label>Key 2 (Hark 2)</label><input id="k2" type="password" autocomplete="off" placeholder="sk-or-v1-…">
+  <label>Model</label><input id="mdl" type="text" autocomplete="off">
+  <p id="storeNote" style="font-size:13px;color:var(--mut)"></p>
+  <div class="row"><button class="btn" id="saveKeys">Save</button><button class="btn ghost" id="testKeys">Test keys</button><button class="btn ghost" id="forgetKeys">Forget keys</button><button class="btn ghost" data-close>Close</button></div>
+  <div id="testOut" class="res" style="font-size:13px;margin-top:8px"></div>
+</div></div>
+
+<div class="modal" id="cheat"><div class="mc">
+  <div class="row"><h3 style="margin:0;flex:1">📋 Python → C++ cheat sheet</h3><button class="ib" data-close>✕</button></div>
+  <input id="cheatQ" placeholder="Search… (e.g. dict, sort, heap)" style="width:100%;margin-top:8px">
+  <table class="t" id="cheatT"></table>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
