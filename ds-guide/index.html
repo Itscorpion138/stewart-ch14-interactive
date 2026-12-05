@@ -1,0 +1,1641 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Structures — Interactive Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <link rel="stylesheet" href="hark-charts.css" />
+    <style>
+      .x-toc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: 24px; }
+      .x-toc li { display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 8px 0; border-bottom: 1px solid var(--stroke-secondary); font: var(--type-body); }
+      .x-toc .x-n { font: var(--type-label); color: var(--text-secondary); min-width: 2ch; font-variant-numeric: tabular-nums; }
+      .x-toc .x-t { flex: 1; }
+      .x-widget { display: grid; gap: 14px; padding: 22px 24px; border-radius: var(--r-m); background: var(--fill-tertiary); }
+      .x-widget h3 { font: var(--type-heading); }
+      .x-widget p, .x-widget label { font: var(--type-body); }
+      .x-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+      .x-widget button.btn { cursor: pointer; min-width: 48px; justify-content: center; }
+      @media (max-width: 599px) { div.x-code { white-space: pre-wrap; overflow-wrap: anywhere; } }
+      .x-widget button.btn[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-widget input[type="number"], .x-widget select { font: var(--type-body); color: var(--text-primary); background: var(--fill-primary-on); border: 1px solid var(--stroke-primary); border-radius: var(--r-s); min-height: var(--tap); padding: 0 10px; }
+      .x-widget input[type="number"] { width: 7ch; }
+      .x-widget input[type="range"] { accent-color: var(--fill-primary); min-height: var(--tap); flex: 1; min-width: 160px; }
+      .x-widget input[type="checkbox"] { accent-color: var(--fill-primary); width: 18px; height: 18px; vertical-align: middle; }
+      .x-out { padding: 14px 16px; border-radius: var(--r-s); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); font: var(--type-body); }
+      .x-out b { font-weight: var(--weight-medium); }
+      .x-good { color: var(--text-primary); }
+      .x-good::before { content: "✓ "; color: var(--fill-system-green); font-weight: var(--weight-bold); }
+      .x-bad::before { content: "✗ "; color: var(--fill-system-red); font-weight: var(--weight-bold); }
+      .x-code { font-family: "Geist Mono", monospace; font-size: var(--size-small); white-space: pre; overflow-x: auto; padding: 12px 14px; border-radius: var(--r-s); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); }
+      .x-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+      .x-cell { display: grid; gap: 2px; text-align: center; padding: 8px 2px; border-radius: var(--r-s); border: 1px solid var(--stroke-primary); background: var(--fill-primary-on); transition: background var(--dur-quick) var(--ease-out); }
+      .x-cell b { font: var(--type-heading); font-weight: var(--weight-medium); min-height: 1.3em; }
+      .x-cell small { font: var(--type-caption); color: var(--text-secondary); }
+      .x-cell.is-empty b { color: var(--text-primary); }
+      .x-cell.is-hit { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-cell.is-hit small, .x-cell.is-hit b { color: var(--text-primary-on); }
+      .x-cell.is-moved { border-color: var(--fill-system-orange); border-width: 2px; }
+      @media (max-width: 599px) { .x-cells { grid-template-columns: repeat(5, minmax(0, 1fr)); } .x-widget { padding: 18px; } }
+      .x-quiz { display: grid; gap: 8px; }
+      .x-quiz h3 { font: var(--type-heading); margin-bottom: 4px; }
+      .x-quiz details { border: 1px solid var(--stroke-primary); border-radius: var(--r-s); padding: 0 16px; }
+      .x-quiz summary { cursor: pointer; min-height: var(--tap); padding: 12px 0; font: var(--type-body); font-weight: var(--weight-medium); list-style-position: outside; }
+      .x-quiz details p { padding: 0 0 14px; font: var(--type-body); color: var(--text-secondary); }
+      .x-quiz details p::before { content: "Answer: "; color: var(--text-primary); font-weight: var(--weight-medium); }
+      .x-stack { display: grid; gap: 28px; }
+      .x-math { font-family: "Geist Mono", monospace; font-size: 0.95em; }
+      .x-widget input[type="text"] { font: var(--type-body); color: var(--text-primary); background: var(--fill-primary-on); border: 1px solid var(--stroke-primary); border-radius: var(--r-s); min-height: var(--tap); padding: 0 10px; width: 16ch; }
+      .x-panel { display: grid; gap: 14px; }
+      .x-panel[hidden] { display: none; }
+      .x-vstack { display: flex; flex-direction: column-reverse; gap: 4px; width: min(100%, 220px); }
+      .x-hstack { display: flex; flex-wrap: wrap; gap: 4px; min-height: 64px; align-items: flex-start; }
+      .x-hstack .x-cell, .x-ll .x-cell { min-width: 52px; padding: 8px 6px; }
+      .x-ring { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto; }
+      .x-ring .x-cell { position: absolute; width: 56px; transform: translate(-50%, -50%); }
+      .x-ring__mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font: var(--type-label); color: var(--text-secondary); width: 40%; }
+      .x-ring__mid b { display: block; font: var(--type-heading); color: var(--text-primary); }
+      .x-ll { display: flex; flex-wrap: wrap; gap: 8px 4px; align-items: center; min-height: 64px; }
+      .x-arrow { font: var(--type-heading); color: var(--text-secondary); min-width: 1.2em; text-align: center; }
+      .x-null { font: var(--type-caption); color: var(--text-secondary); }
+      .x-levels { display: grid; gap: 8px; }
+      .x-level { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+      .x-level > small { font: var(--type-caption); color: var(--text-secondary); min-width: 6.5em; }
+      .x-group { display: flex; gap: 2px; padding: 3px; border-radius: var(--r-s); border: 1px solid var(--stroke-primary); background: var(--fill-primary-on); }
+      .x-group span { min-width: 28px; text-align: center; padding: 4px 2px; font: var(--type-label); font-variant-numeric: tabular-nums; }
+      .x-level.is-now .x-group { border-color: var(--fill-system-orange); }
+      .x-tree { overflow-x: auto; border-radius: var(--r-s); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); padding: 8px 0; }
+      .x-tree svg { display: block; margin: 0 auto; }
+      .x-tree line { stroke: var(--text-secondary); stroke-width: 1.5; }
+      .x-tree circle { fill: var(--fill-primary-on); stroke: var(--text-primary); stroke-width: 1.5; }
+      .x-tree g.is-path circle { stroke: var(--fill-system-orange); stroke-width: 3; }
+      .x-tree g.is-hit circle { fill: var(--fill-primary); stroke: var(--fill-primary); }
+      .x-tree g.is-hit .x-k { fill: var(--text-primary-on); }
+      .x-tree g.is-bad circle { stroke: var(--fill-system-red); stroke-width: 3; }
+      .x-tree text { text-anchor: middle; dominant-baseline: central; }
+      .x-tree .x-k { font: var(--type-label); font-weight: var(--weight-medium); fill: var(--text-primary); }
+      .x-tree .x-s { font: var(--type-caption); fill: var(--text-secondary); }
+      .x-tree .x-o { font: var(--type-caption); font-weight: var(--weight-bold); fill: var(--fill-system-orange); }
+      .x-tree .x-empty { font: var(--type-body); fill: var(--text-secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="hero">
+          <div class="hero__copy">
+            <p class="hero__eyebrow">Course review · 13 topics</p>
+            <h1>Data Structures — Interactive Guide</h1>
+            <p class="hero__sub">Core ideas, key facts, a hands-on widget and a self-check for every topic.</p>
+          </div>
+        </section>
+
+        <section class="section" id="contents" data-nav="Contents">
+          <div class="head">
+            <h2>Thirteen topics, from analysis to AVL trees.</h2>
+            <p class="head__sub">Each topic has the core idea, key facts, a widget and a self-check.</p>
+          </div>
+          <ol class="x-toc">
+            <li><span class="x-n">1</span><a class="link x-t" href="#intro">Introduction to Data Structures</a></li>
+            <li><span class="x-n">2</span><a class="link x-t" href="#growth">Analysis Fundamentals &amp; Growth of Functions</a></li>
+            <li><span class="x-n">3</span><a class="link x-t" href="#loops">Algorithm Analysis Examples &amp; Big O</a></li>
+            <li><span class="x-n">4</span><a class="link x-t" href="#recursion">Recursive Algorithm Complexity</a></li>
+            <li><span class="x-n">5</span><a class="link x-t" href="#array">The Array</a></li>
+            <li><span class="x-n">6</span><a class="link x-t" href="#stack">The Stack</a></li>
+            <li><span class="x-n">7</span><a class="link x-t" href="#queue">The Queue</a></li>
+            <li><span class="x-n">8</span><a class="link x-t" href="#deque">The Circular Deque</a></li>
+            <li><span class="x-n">9</span><a class="link x-t" href="#linked">The Linked List</a></li>
+            <li><span class="x-n">10</span><a class="link x-t" href="#mergesort">Merge Sort on Singly Linked List</a></li>
+            <li><span class="x-n">11</span><a class="link x-t" href="#amortized">Amortized Analysis</a></li>
+            <li><span class="x-n">12</span><a class="link x-t" href="#bst">Trees &amp; Binary Search Trees</a></li>
+            <li><span class="x-n">13</span><a class="link x-t" href="#avl">AVL Trees</a></li>
+          </ol>
+        </section>
+
+        <!-- ============ 1 ============ -->
+        <section class="section" id="intro" data-nav="1 Intro">
+          <div class="head">
+            <p class="head__eyebrow">Topic 1</p>
+            <h2>A data structure is data plus the operations on it.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>A <b>data structure</b> organizes data together with the operations that act on it. An <b>ADT</b> (abstract data type) is the <i>what</i>: the interface and behavior. A data structure is the <i>how</i>: the implementation.</p>
+              <p>One ADT can have many implementations: a Stack ADT can be built on an array or on a linked list. We judge each structure by the time and space cost of its operations.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Structure</th><th scope="col">Strength</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Array</th><td>Fast access by index</td></tr>
+                  <tr><th scope="row">Stack</th><td>LIFO: last in, first out</td></tr>
+                  <tr><th scope="row">Queue</th><td>FIFO: first in, first out</td></tr>
+                  <tr><th scope="row">Deque</th><td>Insert and remove at both ends</td></tr>
+                  <tr><th scope="row">Linked list</th><td>Cheap insert/delete at a known node</td></tr>
+                  <tr><th scope="row">BST / AVL</th><td>Ordered search</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="x-widget" id="w-which">
+              <h3>Which structure?</h3>
+              <p class="fineprint" id="which-count"></p>
+              <p id="which-q"></p>
+              <div class="x-row" id="which-opts"></div>
+              <div class="x-out" id="which-out" aria-live="polite">Pick the structure that fits best.</div>
+              <div class="x-row"><button class="btn" type="button" id="which-next">Next scenario →</button></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>What is the difference between an ADT and a data structure?</summary><p>The ADT defines what operations exist and how they behave (the interface); the data structure is how those operations are implemented in memory.</p></details>
+              <details><summary>Why can a stack be built from a linked list?</summary><p>A stack only needs push, pop and top at one end. A linked list inserts and removes at its head in O(1), so the head serves as the top.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 2 ============ -->
+        <section class="section" id="growth" data-nav="2 Growth">
+          <div class="head">
+            <p class="head__eyebrow">Topic 2</p>
+            <h2>Analysis counts steps as the input grows.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>In the <b>RAM model</b> every basic operation costs 1 step. <b>T(n)</b> is the number of steps as a function of input size n, taken in the worst, best or average case.</p>
+              <p>Asymptotic notation compares growth rates while ignoring constants. Growth order: <span class="x-math">1 &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n! &lt; nⁿ</span>.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Notation</th><th scope="col">Definition</th><th scope="col">Limit test lim f/g</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">f = O(g)</th><td>∃ c&gt;0, n₀: 0 ≤ f(n) ≤ c·g(n) ∀ n ≥ n₀</td><td class="muted">finite</td></tr>
+                  <tr><th scope="row">f = Ω(g)</th><td>∃ c&gt;0, n₀: f(n) ≥ c·g(n) ≥ 0 ∀ n ≥ n₀</td><td class="muted">&gt; 0</td></tr>
+                  <tr><th scope="row">f = Θ(g)</th><td>Both O(g) and Ω(g)</td><td>constant c &gt; 0</td></tr>
+                  <tr><th scope="row">f = o(g)</th><td>f/g → 0</td><td>0</td></tr>
+                  <tr><th scope="row">f = ω(g)</th><td>f/g → ∞</td><td>∞</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cards">
+              <div>
+                <h3>Rules</h3>
+                <ul>
+                  <li>Drop constants and lower-order terms</li>
+                  <li>O(f) + O(g) = O(max(f, g))</li>
+                  <li>O(f) · O(g) = O(f·g)</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Useful facts</h3>
+                <ul>
+                  <li>Log base is irrelevant inside O</li>
+                  <li>logᵏn = o(n^ε) for any ε &gt; 0</li>
+                  <li>Exponentials beat polynomials</li>
+                </ul>
+              </div>
+            </div>
+            <div class="x-widget" id="w-growth">
+              <h3>Growth of functions</h3>
+              <div class="x-row" id="growth-boxes"></div>
+              <div class="x-row">
+                <label for="growth-n">n max <b id="growth-nv">20</b></label>
+                <input type="range" id="growth-n" min="10" max="60" value="20" />
+                <label><input type="checkbox" id="growth-log" /> Log y-axis</label>
+              </div>
+              <figure class="chart" style="background: var(--fill-primary-on); margin: 0">
+                <figcaption class="chart__cap">Steps for each function from n = 1 to n max<small>log is base 2</small></figcaption>
+                <div class="chart__canvas chart__canvas--tall"><canvas id="growth-chart" role="img" aria-label="2ⁿ overtakes n², n log n, n and log n as n grows"></canvas></div>
+              </figure>
+              <div class="x-out" id="growth-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Is 2ⁿ⁺¹ = O(2ⁿ)?</summary><p>Yes. 2ⁿ⁺¹ = 2·2ⁿ, so c = 2 works.</p></details>
+              <details><summary>Is 2²ⁿ = O(2ⁿ)?</summary><p>No. 2²ⁿ / 2ⁿ = 2ⁿ → ∞, so no constant c bounds it.</p></details>
+              <details><summary>Is 3n² + 10n + 5 = Θ(n²)?</summary><p>Yes. 3n² ≤ 3n² + 10n + 5 ≤ 4n² for n ≥ 11, so c₁ = 3, c₂ = 4, n₀ = 11.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 3 ============ -->
+        <section class="section" id="loops" data-nav="3 Big O">
+          <div class="head">
+            <p class="head__eyebrow">Topic 3</p>
+            <h2>Loops set the Big O: add in sequence, multiply when nested.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>Count how many times the innermost statement runs. Sequential blocks <b>add</b>, nested loops <b>multiply</b>, and an if/else costs its <b>worst branch</b>.</p>
+              <p>A loop whose counter multiplies or divides by a constant runs Θ(log n) times.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Pattern</th><th scope="col">Count</th><th scope="col">Class</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Single loop 1..n</th><td>n</td><td class="num">Θ(n)</td></tr>
+                  <tr><th scope="row">Nested n × n</th><td>n²</td><td class="num">Θ(n²)</td></tr>
+                  <tr><th scope="row">Inner j = 1..i</th><td>n(n+1)/2</td><td class="num">Θ(n²)</td></tr>
+                  <tr><th scope="row">i *= 2</th><td>⌈log₂n⌉</td><td class="num">Θ(log n)</td></tr>
+                  <tr><th scope="row">Outer n × inner doubling</th><td>n·⌈log₂n⌉</td><td class="num">Θ(n log n)</td></tr>
+                  <tr><th scope="row">Inner j step i</th><td>n·H(n)</td><td class="num">Θ(n log n)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pair">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Algorithm</th><th scope="col">Time</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Linear search</th><td class="num">O(n)</td></tr>
+                    <tr><th scope="row">Binary search</th><td class="num">O(log n)</td></tr>
+                    <tr><th scope="row">Bubble / selection sort</th><td class="num">O(n²)</td></tr>
+                    <tr><th scope="row">Insertion sort <small>Best case O(n)</small></th><td class="num">O(n²)</td></tr>
+                    <tr><th scope="row">Naive matrix multiply</th><td class="num">Θ(n³)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="breakdown">
+                <dl>
+                  <div class="row"><dt>Σ i <small>i = 1..n</small></dt><dd>n(n+1)/2</dd></div>
+                  <div class="row"><dt>Σ i² <small>i = 1..n</small></dt><dd>n(n+1)(2n+1)/6</dd></div>
+                  <div class="row"><dt>Σ 2ⁱ <small>i = 0..k</small></dt><dd>2ᵏ⁺¹ − 1</dd></div>
+                  <div class="row"><dt>Σ 1/i <small>Harmonic H(n)</small></dt><dd>≈ ln n</dd></div>
+                  <div class="row"><dt>Σ rⁱ <small>r &lt; 1</small></dt><dd>Θ(1)</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="x-widget" id="w-loops">
+              <h3>Loop step counter</h3>
+              <div class="x-row">
+                <label for="loop-sel">Snippet</label>
+                <select id="loop-sel"></select>
+              </div>
+              <div class="x-code" id="loop-code"></div>
+              <div class="x-row">
+                <label for="loop-n">n = <b id="loop-nv">100</b></label>
+                <input type="range" id="loop-n" min="1" max="1000" value="100" />
+              </div>
+              <div class="x-out" id="loop-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary><span class="x-math">for i=1..n: for j=1..n step i</span> — what class?</summary><p>Θ(n log n). The inner loop runs ⌈n/i⌉ times, so the total is n·(1 + 1/2 + … + 1/n) = n·H(n).</p></details>
+              <details><summary><span class="x-math">i=n; while i&gt;1: i=i/3</span> — what class?</summary><p>Θ(log n). i shrinks by a factor of 3 each pass, so it runs log₃n times.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 4 ============ -->
+        <section class="section" id="recursion" data-nav="4 Recursion">
+          <div class="head">
+            <p class="head__eyebrow">Topic 4</p>
+            <h2>A recursive algorithm's cost is a recurrence to solve.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>Write <span class="x-math">T(n) = a·T(subproblem size) + work outside the calls</span>. Solve it by <b>substitution</b>, <b>unrolling</b>, a <b>recursion tree</b> or the <b>Master theorem</b>.</p>
+              <p>Recursion depth is also stack space: a depth of n uses Θ(n) memory.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Algorithm</th><th scope="col">Recurrence</th><th scope="col">Solution</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Factorial</th><td>T(n−1) + 1</td><td class="num">Θ(n)</td></tr>
+                  <tr><th scope="row">Binary search</th><td>T(n/2) + 1</td><td class="num">Θ(log n)</td></tr>
+                  <tr><th scope="row">Merge sort</th><td>2T(n/2) + n</td><td class="num">Θ(n log n)</td></tr>
+                  <tr><th scope="row">Naive Fibonacci <small>φ ≈ 1.618</small></th><td>T(n−1) + T(n−2) + 1</td><td class="num">Θ(φⁿ)</td></tr>
+                  <tr><th scope="row">Towers of Hanoi</th><td>2T(n−1) + 1</td><td class="num">2ⁿ − 1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption>Master theorem: T(n) = aT(n/b) + f(n), compare f(n) with n^(log_b a)</caption>
+                <thead><tr><th scope="col">Case</th><th scope="col">Condition</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1 <small>Leaves dominate</small></th><td>f = O(n^(log_b a − ε))</td><td class="num">Θ(n^(log_b a))</td></tr>
+                  <tr><th scope="row">2 <small>Balanced</small></th><td>f = Θ(n^(log_b a))</td><td class="num">Θ(n^(log_b a) · log n)</td></tr>
+                  <tr><th scope="row">3 <small>Root dominates</small></th><td>f = Ω(n^(log_b a + ε)) and a·f(n/b) ≤ c·f(n), c &lt; 1</td><td class="num">Θ(f(n))</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fineprint">The Master theorem does not apply to T(n−1) forms, or to gaps between cases such as 2T(n/2) + n/log n.</p>
+            <div class="x-widget" id="w-master">
+              <h3>Master theorem calculator</h3>
+              <p class="x-math">T(n) = a·T(n/b) + nᵏ</p>
+              <div class="x-row">
+                <label>a <input type="number" id="m-a" value="2" min="1" step="1" /></label>
+                <label>b <input type="number" id="m-b" value="2" min="1.01" step="any" /></label>
+                <label>k <input type="number" id="m-k" value="1" min="0" step="any" /></label>
+              </div>
+              <div class="x-out" id="m-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>4T(n/2) + n</summary><p>Θ(n²). log₂4 = 2 &gt; 1, so Case 1.</p></details>
+              <details><summary>2T(n/2) + n²</summary><p>Θ(n²). log₂2 = 1 &lt; 2, so Case 3; regularity holds since 2(n/2)² = n²/2.</p></details>
+              <details><summary>T(n/2) + 1</summary><p>Θ(log n). log₂1 = 0 = k, so Case 2: Θ(n⁰·log n).</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 5 ============ -->
+        <section class="section" id="array" data-nav="5 Array">
+          <div class="head">
+            <p class="head__eyebrow">Topic 5</p>
+            <h2>An array trades cheap access for costly shifting.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>An array stores elements in <b>contiguous memory</b>, so any address is one calculation away: <span class="x-math">address(A[i]) = base + i·size</span>. A 2D array in row-major order uses <span class="x-math">base + (i·cols + j)·size</span>.</p>
+              <p>Inserting or deleting in the middle shifts every later element. A dynamic array doubles its capacity when full, so append is amortized O(1).</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Operation</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Access A[i]</th><td class="num">O(1)</td><td class="muted">Address arithmetic</td></tr>
+                  <tr><th scope="row">Search <small>Unsorted / sorted</small></th><td class="num">O(n) / O(log n)</td><td class="muted">Linear / binary search</td></tr>
+                  <tr><th scope="row">Insert or delete at i</th><td class="num">O(n)</td><td class="muted">Shifting</td></tr>
+                  <tr><th scope="row">Insert at end</th><td class="num">O(1)</td><td class="muted">If space; amortized O(1) when doubling</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="x-widget" id="w-array">
+              <h3>Array playground</h3>
+              <p class="fineprint">Capacity 10 · base address 1000 · 4-byte ints</p>
+              <div class="x-cells" id="arr-cells"></div>
+              <div class="x-row">
+                <label>Value <input type="number" id="arr-v" value="42" /></label>
+                <label>Index <input type="number" id="arr-i" value="0" min="0" max="9" /></label>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" id="arr-ins">Insert at index</button>
+                <button class="btn" type="button" id="arr-del">Delete at index</button>
+                <button class="btn" type="button" id="arr-get">Access index</button>
+                <button class="btn" type="button" id="arr-reset">Reset</button>
+              </div>
+              <div class="x-out" id="arr-out" aria-live="polite">Try inserting at index 0 to see every element shift.</div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>What does inserting at the front of an n-element array cost?</summary><p>Θ(n). All n elements shift one place right.</p></details>
+              <details><summary>Address of A[2][3] in a 4×5 int array, base 100, 4 bytes, row-major?</summary><p>100 + (2·5 + 3)·4 = 152.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 6 ============ -->
+        <section class="section" id="stack" data-nav="6 Stack">
+          <div class="head">
+            <p class="head__eyebrow">Topic 6</p>
+            <h2>A stack only touches its top: last in, first out.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>Every stack operation — <b>push</b>, <b>pop</b>, <b>top/peek</b>, <b>isEmpty</b>, <b>size</b> — is O(1). Build it on an <b>array with a top index</b> (overflow when full, unless the array is dynamic) or a <b>linked list</b> that pushes and pops at its head.</p>
+              <p>Uses: the call stack and recursion, undo, balanced parentheses, infix → postfix conversion, postfix evaluation, DFS and backtracking.</p>
+            </div>
+            <div class="cards">
+              <div>
+                <h3>Postfix evaluation</h3>
+                <ul>
+                  <li>Operand → push</li>
+                  <li>Operator → pop b, pop a, push a op b</li>
+                </ul>
+                <p class="quote x-math">2 3 4 * + = 14</p>
+              </div>
+              <div>
+                <h3>Infix → postfix</h3>
+                <ul>
+                  <li>Operand → output</li>
+                  <li>'(' → push; ')' → pop to output until '('</li>
+                  <li>Operator → pop while top has ≥ precedence (left-assoc), then push</li>
+                  <li>At the end, pop all</li>
+                </ul>
+                <p class="x-math">A+B*C → A B C * +<br>(A+B)*C → A B + C *</p>
+              </div>
+            </div>
+            <div class="x-widget" id="w-stack">
+              <h3>Stack lab</h3>
+              <div class="x-row" role="group" aria-label="Widget mode">
+                <button class="btn" type="button" id="stk-tab-a" aria-pressed="true">Stack visualizer</button>
+                <button class="btn" type="button" id="stk-tab-b" aria-pressed="false">Postfix evaluator</button>
+              </div>
+              <div class="x-panel" id="stk-a">
+                <p class="fineprint">Capacity 8 · array with a top index</p>
+                <div class="x-vstack" id="stk-cells"></div>
+                <div class="x-row"><label>Value <input type="number" id="stk-v" value="5" /></label></div>
+                <div class="x-row">
+                  <button class="btn" type="button" id="stk-push">Push</button>
+                  <button class="btn" type="button" id="stk-pop">Pop</button>
+                  <button class="btn" type="button" id="stk-peek">Peek</button>
+                  <button class="btn" type="button" id="stk-reset">Reset</button>
+                </div>
+                <div class="x-out" id="stk-out" aria-live="polite"></div>
+              </div>
+              <div class="x-panel" id="stk-b" hidden>
+                <p class="fineprint">Space-separated tokens: numbers and + − * /</p>
+                <div class="x-row"><label>Postfix <input type="text" id="pf-in" value="2 3 4 * +" autocomplete="off" spellcheck="false" /></label></div>
+                <div class="x-row">
+                  <button class="btn" type="button" id="pf-step">Step</button>
+                  <button class="btn" type="button" id="pf-reset">Reset</button>
+                </div>
+                <div class="x-hstack" id="pf-stack" aria-label="Stack, bottom to top"></div>
+                <div class="x-out" id="pf-out" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Postfix of <span class="x-math">A*(B+C)−D</span>?</summary><p><span class="x-math">A B C + * D −</span></p></details>
+              <details><summary>Evaluate <span class="x-math">5 1 2 + 4 * + 3 −</span></summary><p>14. 1+2 = 3, 3·4 = 12, 5+12 = 17, 17−3 = 14.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 7 ============ -->
+        <section class="section" id="queue" data-nav="7 Queue">
+          <div class="head">
+            <p class="head__eyebrow">Topic 7</p>
+            <h2>A queue adds at the rear and removes at the front: first in, first out.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p><b>Enqueue</b> at the rear and <b>dequeue</b> at the front, both O(1) — if the array wraps around. A circular array advances both ends with modulo: <span class="x-math">rear = (rear+1) % cap</span>, <span class="x-math">front = (front+1) % cap</span>.</p>
+              <p>Variants: the <b>priority queue</b> (built on a heap) and the <b>deque</b>. Uses: scheduling, BFS, buffers.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Implementation</th><th scope="col">Enqueue</th><th scope="col">Dequeue</th><th scope="col">Note</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Naive array <small>Shift after each dequeue</small></th><td class="num">O(1)</td><td class="num">O(n)</td><td class="muted">Every element moves forward</td></tr>
+                  <tr class="is-highlight"><th scope="row">Circular array</th><td class="num">O(1)</td><td class="num">O(1)</td><td class="muted">Indices wrap with % cap</td></tr>
+                  <tr><th scope="row">Linked list</th><td class="num">O(1)</td><td class="num">O(1)</td><td class="muted">Enqueue at tail, dequeue at head</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cards">
+              <div>
+                <h3>Telling full from empty</h3>
+                <ul>
+                  <li>Keep a <b>count</b>: empty at 0, full at cap</li>
+                  <li>Or keep <b>one slot empty</b>: empty when front == rear, full when (rear+1) % cap == front</li>
+                </ul>
+              </div>
+            </div>
+            <div class="x-widget" id="w-queue">
+              <h3>Circular queue</h3>
+              <p class="fineprint">Capacity 8 · F = front, R = rear (last element) · full and empty tracked with a count</p>
+              <div class="x-ring" id="q-ring"></div>
+              <div class="x-row"><label>Value <input type="number" id="q-v" value="40" /></label></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="q-enq">Enqueue</button>
+                <button class="btn" type="button" id="q-deq">Dequeue</button>
+                <button class="btn" type="button" id="q-reset">Reset</button>
+              </div>
+              <div class="x-out" id="q-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Array size 5, one-empty-slot convention, front = 3, rear = 1. How many elements?</summary><p>(1 − 3 + 5) % 5 = 3.</p></details>
+              <details><summary>Why is the shifting array queue bad?</summary><p>Dequeue becomes O(n): every remaining element shifts one place forward.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 8 ============ -->
+        <section class="section" id="deque" data-nav="8 Deque">
+          <div class="head">
+            <p class="head__eyebrow">Topic 8</p>
+            <h2>A circular deque works both ends in O(1).</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>A double-ended queue keeps a circular array, a <b>front</b> index and a <b>size</b> counter; the rear is <span class="x-math">(front + size − 1) % cap</span>. It can act as a stack or a queue.</p>
+              <p>Uses: sliding-window maximum, palindrome checks, undo with limited history.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Operation</th><th scope="col">What it does</th><th scope="col">Cost</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">insertFront</th><td class="x-math">front = (front − 1 + cap) % cap; store at front</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">insertRear</th><td class="x-math">store at (front + size) % cap</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">deleteFront</th><td class="x-math">front = (front + 1) % cap</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">deleteRear</th><td class="x-math">size−−</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">getFront / getRear</th><td>Read at front / at (front + size − 1) % cap</td><td class="num">O(1)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fineprint">Every operation also adjusts size: insert adds one, delete removes one.</p>
+            <div class="x-widget" id="w-deque">
+              <h3>Circular deque</h3>
+              <p class="fineprint">Capacity 8 · F = front, R = rear</p>
+              <div class="x-ring" id="dq-ring"></div>
+              <div class="x-row"><label>Value <input type="number" id="dq-v" value="7" /></label></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="dq-pf">Push front</button>
+                <button class="btn" type="button" id="dq-pb">Push back</button>
+                <button class="btn" type="button" id="dq-of">Pop front</button>
+                <button class="btn" type="button" id="dq-ob">Pop back</button>
+                <button class="btn" type="button" id="dq-reset">Reset</button>
+              </div>
+              <div class="x-out" id="dq-out" aria-live="polite"></div>
+              <h3>Palindrome check</h3>
+              <div class="x-row">
+                <label>Word <input type="text" id="pal-in" value="racecar" maxlength="8" autocomplete="off" spellcheck="false" /></label>
+                <button class="btn" type="button" id="pal-load">Load word</button>
+                <button class="btn" type="button" id="pal-step">Step</button>
+              </div>
+              <p class="fineprint">Up to 8 letters. Each step compares popFront with popBack.</p>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Cap 6, front = 0. Where is front after insertFront?</summary><p>(0 − 1 + 6) % 6 = 5.</p></details>
+              <details><summary>Why add cap before taking % cap?</summary><p>To avoid a negative remainder: in most languages −1 % 6 is −1, not 5.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 9 ============ -->
+        <section class="section" id="linked" data-nav="9 Linked list">
+          <div class="head">
+            <p class="head__eyebrow">Topic 9</p>
+            <h2>A linked list trades index access for cheap pointer changes.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>Each <b>node</b> holds data and a <b>next</b> pointer; the list keeps a <b>head</b> and optionally a <b>tail</b>. Kinds: singly, doubly (adds <b>prev</b>) and circular.</p>
+              <p>The size is dynamic, but every node pays extra memory for pointers, and scattered nodes have poor cache locality.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Operation</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Access by index</th><td class="num">O(n)</td><td class="muted">Walk from head</td></tr>
+                  <tr><th scope="row">Search</th><td class="num">O(n)</td><td class="muted">Walk from head</td></tr>
+                  <tr><th scope="row">Insert / delete at head</th><td class="num">O(1)</td><td class="muted">Change head</td></tr>
+                  <tr><th scope="row">Insert at tail</th><td class="num">O(1)</td><td class="muted">With a tail pointer</td></tr>
+                  <tr><th scope="row">Delete tail <small>Singly / doubly</small></th><td class="num">O(n) / O(1)</td><td class="muted">Singly must find the predecessor</td></tr>
+                  <tr><th scope="row">Insert after a given node</th><td class="num">O(1)</td><td class="muted">Two pointer writes</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pair">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th scope="col"></th><th scope="col">Array</th><th scope="col">Linked list</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Access</th><td class="num">O(1)</td><td class="num">O(n)</td></tr>
+                    <tr><th scope="row">Insert at front</th><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+                    <tr><th scope="row">Memory</th><td>Contiguous</td><td>Scattered</td></tr>
+                    <tr><th scope="row">Size</th><td>Fixed or resize</td><td>Dynamic</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="cards">
+                <div>
+                  <h3>Algorithms</h3>
+                  <ul>
+                    <li>Delete: <span class="x-math">prev.next = cur.next</span></li>
+                    <li>Middle: slow moves 1, fast moves 2</li>
+                    <li>Cycle: Floyd's tortoise and hare</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="x-code">// Reverse: O(n) time, O(1) space
+prev = null; cur = head
+while cur:
+    next = cur.next
+    cur.next = prev
+    prev = cur
+    cur = next
+head = prev</div>
+            <div class="x-widget" id="w-list">
+              <h3>Linked list lab</h3>
+              <div class="x-ll" id="ll-box" aria-label="Linked list, head first"></div>
+              <div class="x-row"><label>Value <input type="number" id="ll-v" value="8" /></label></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="ll-head">Insert at head</button>
+                <button class="btn" type="button" id="ll-tail">Insert at tail</button>
+                <button class="btn" type="button" id="ll-del">Delete value</button>
+                <button class="btn" type="button" id="ll-find">Search</button>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" id="ll-rev">Reverse: step</button>
+                <button class="btn" type="button" id="ll-reset">Reset</button>
+              </div>
+              <div class="x-out" id="ll-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Delete the last node of a singly list with head and tail pointers?</summary><p>O(n). You must walk from head to find the node before the tail.</p></details>
+              <details><summary>The same in a doubly linked list?</summary><p>O(1). tail.prev gives the predecessor directly.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 10 ============ -->
+        <section class="section" id="mergesort" data-nav="10 Merge sort">
+          <div class="head">
+            <p class="head__eyebrow">Topic 10</p>
+            <h2>Merge sort fits linked lists: it only walks forward and relinks pointers.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>No random access is needed. Merging relinks existing nodes, so extra space is O(1) plus the O(log n) recursion stack. It runs in <b>Θ(n log n) in every case</b> and is <b>stable</b>.</p>
+              <p><span class="x-math">T(n) = 2T(n/2) + Θ(n)</span>: finding the middle is Θ(n) and merging is Θ(n), so T(n) = Θ(n log n).</p>
+            </div>
+            <div class="cards">
+              <div>
+                <h3>1 · Base case</h3>
+                <p>Empty or one node: return it.</p>
+              </div>
+              <div>
+                <h3>2 · Split</h3>
+                <p>slow = head, fast = head.next; while fast and fast.next: slow moves 1, fast moves 2. second = slow.next; slow.next = null.</p>
+              </div>
+              <div>
+                <h3>3 · Sort and merge</h3>
+                <p>Sort both halves recursively. Merge with a dummy node: attach the smaller head (left on ties, so stable), advance, then attach the remainder.</p>
+              </div>
+            </div>
+            <div class="x-code">mergeSort(head):
+    if head == null or head.next == null: return head
+    slow = head; fast = head.next
+    while fast and fast.next:
+        slow = slow.next; fast = fast.next.next
+    second = slow.next; slow.next = null
+    return merge(mergeSort(head), mergeSort(second))
+
+merge(a, b):
+    dummy = Node(); t = dummy
+    while a and b:
+        if a.val &lt;= b.val: t.next = a; a = a.next   // ties take left
+        else:               t.next = b; b = b.next
+        t = t.next
+    t.next = a if a else b
+    return dummy.next</div>
+            <div class="x-widget" id="w-msort">
+              <h3>Merge sort, level by level</h3>
+              <div class="x-levels" id="ms-box" aria-label="Sublists at each level"></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="ms-step">Step</button>
+                <button class="btn" type="button" id="ms-rand">Randomize</button>
+              </div>
+              <div class="x-out" id="ms-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>How much extra space does linked-list merge sort use?</summary><p>O(log n) for the recursion stack; O(1) otherwise, since merge only relinks nodes.</p></details>
+              <details><summary>Why not quicksort on a linked list?</summary><p>Partitioning and good pivot choice rely on random access; merge needs only sequential traversal.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 11 ============ -->
+        <section class="section" id="amortized" data-nav="11 Amortized">
+          <div class="head">
+            <p class="head__eyebrow">Topic 11</p>
+            <h2>Amortized cost spreads a rare expensive step over a worst-case sequence.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p><b>Amortized cost</b> is the average cost per operation over a worst-case sequence. No probability is involved, unlike average-case analysis.</p>
+            </div>
+            <div class="cards">
+              <div>
+                <h3>Aggregate</h3>
+                <p>Total cost of n operations, divided by n.</p>
+              </div>
+              <div>
+                <h3>Accounting</h3>
+                <p>Charge each op a fee; store the extra as credit. Credit may never go negative.</p>
+              </div>
+              <div>
+                <h3>Potential</h3>
+                <p><span class="x-math">Φ(D₀) = 0, Φ ≥ 0</span><br /><span class="x-math">ĉᵢ = cᵢ + Φ(Dᵢ) − Φ(Dᵢ₋₁)</span></p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Example</th><th scope="col">Why it is cheap</th><th scope="col">Amortized</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Dynamic array doubling</th><td>n appends: n writes + copies 1+2+4+… &lt; 2n, total &lt; 3n. Accounting: charge 3 per append. Potential: <span class="x-math">Φ = 2·size − capacity</span>.</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">Binary counter</th><td>Bit i flips ⌊n/2ⁱ⌋ times over n increments, total &lt; 2n.</td><td class="num">O(1)</td></tr>
+                  <tr><th scope="row">Multipop stack</th><td>Each element is popped at most once, so n ops cost O(n) in total.</td><td class="num">O(1)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fineprint">Shrink at 1/4 full, not 1/2, to avoid thrashing between grow and shrink.</p>
+            <div class="x-widget" id="w-amort">
+              <h3>Dynamic array simulator</h3>
+              <div class="x-row">
+                <span>Growth</span>
+                <button class="btn" type="button" id="am-x2" aria-pressed="true">×2</button>
+                <button class="btn" type="button" id="am-p1" aria-pressed="false">+1</button>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" id="am-one">Append</button>
+                <button class="btn" type="button" id="am-ten">Append ×10</button>
+                <button class="btn" type="button" id="am-reset">Reset</button>
+              </div>
+              <div class="x-out" id="am-out" aria-live="polite"></div>
+              <figure class="chart">
+                <figcaption class="chart__cap">Cost of each append<small>Writes plus copies, per operation</small></figcaption>
+                <div class="chart__canvas"><canvas id="am-chart" role="img" aria-label="Per-append cost: 1 most of the time, with spikes when the array grows"></canvas></div>
+              </figure>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Amortized cost of a binary counter increment?</summary><p>O(1). Total flips over n increments are under 2n.</p></details>
+              <details><summary>Grow by +10 instead of ×2?</summary><p>Θ(n) amortized per append: a copy every 10 appends makes the total Θ(n²).</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 12 ============ -->
+        <section class="section" id="bst" data-nav="12 BST">
+          <div class="head">
+            <p class="head__eyebrow">Topic 12</p>
+            <h2>A BST keeps smaller keys left and larger keys right, so every operation costs its height.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="cards">
+              <div>
+                <h3>Terms</h3>
+                <ul>
+                  <li>Root, parent, child, leaf, sibling, subtree</li>
+                  <li>Depth: edges from the root</li>
+                  <li>Height: longest downward path; one node 0, empty −1</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Binary trees</h3>
+                <ul>
+                  <li>At most 2 children; full, complete, perfect</li>
+                  <li>Max nodes at height h: <span class="x-math">2^(h+1) − 1</span></li>
+                  <li>Height ≥ <span class="x-math">⌊log₂ n⌋</span></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Traversals</h3>
+                <ul>
+                  <li>Preorder N L R</li>
+                  <li>Inorder L N R (sorted in a BST)</li>
+                  <li>Postorder L R N</li>
+                  <li>Level-order: BFS with a queue</li>
+                </ul>
+              </div>
+            </div>
+            <div class="prose">
+              <p><b>BST property:</b> left subtree &lt; node &lt; right subtree. Search, insert and delete cost O(h): O(log n) when balanced, O(n) in the worst case, since sorted inserts build a chain.</p>
+              <p>Min is the leftmost node, max the rightmost. The <b>successor</b> is the leftmost node of the right subtree, or else the nearest ancestor where we went left.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Delete case</th><th scope="col">What to do</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Leaf</th><td>Remove it.</td></tr>
+                  <tr><th scope="row">One child</th><td>Splice the child up into its place.</td></tr>
+                  <tr><th scope="row">Two children</th><td>Copy the inorder successor's key, then delete the successor.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="x-widget" id="w-bst">
+              <h3>BST lab</h3>
+              <div class="x-tree" id="bst-svg"></div>
+              <div class="x-row"><label>Key <input type="number" id="bst-v" value="45" min="0" max="999" /></label></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="bst-ins">Insert</button>
+                <button class="btn" type="button" id="bst-del">Delete</button>
+                <button class="btn" type="button" id="bst-find">Search</button>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" data-t="in">Inorder</button>
+                <button class="btn" type="button" data-t="pre">Preorder</button>
+                <button class="btn" type="button" data-t="post">Postorder</button>
+                <button class="btn" type="button" data-t="level">Level-order</button>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" id="bst-chain">Insert 1..7 sorted</button>
+                <button class="btn" type="button" id="bst-reset">Reset</button>
+              </div>
+              <div class="x-out" id="bst-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Insert 50, 30, 70, 20, 40, 60, 80. What is the preorder?</summary><p>50 30 20 40 70 60 80.</p></details>
+              <details><summary>Delete 50 from that tree using the successor. What is the new root?</summary><p>60, the leftmost node of 50's right subtree.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 13 ============ -->
+        <section class="section" id="avl" data-nav="13 AVL">
+          <div class="head">
+            <p class="head__eyebrow">Topic 13</p>
+            <h2>An AVL tree rotates to keep every balance factor within one.</h2>
+          </div>
+          <div class="x-stack">
+            <div class="prose">
+              <p>A self-balancing BST: every node's <span class="x-math">BF = height(left) − height(right) ∈ {−1, 0, +1}</span>. Height stays O(log n), about ≤ 1.44·log₂n, so search, insert and delete are <b>O(log n) worst case</b>.</p>
+              <p>Fewest nodes for height h: <span class="x-math">N(h) = N(h−1) + N(h−2) + 1</span>, with N(0) = 1, N(1) = 2, N(2) = 4, N(3) = 7.</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption>At the first node z with |BF| = 2, walking up from the insert</caption>
+                <thead><tr><th scope="col">Case</th><th scope="col">Shape</th><th scope="col">Fix</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">LL</th><td>Left child's left subtree is heavy</td><td>Right rotate z</td></tr>
+                  <tr><th scope="row">RR</th><td>Right child's right subtree is heavy</td><td>Left rotate z</td></tr>
+                  <tr><th scope="row">LR</th><td>Left child's right subtree is heavy</td><td>Left rotate z.left, then right rotate z</td></tr>
+                  <tr><th scope="row">RL</th><td>Right child's left subtree is heavy</td><td>Right rotate z.right, then left rotate z</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pair">
+              <div class="x-code">rotateRight(y):        // O(1)
+    x = y.left
+    y.left = x.right
+    x.right = y
+    update height(y), then height(x)
+    return x</div>
+              <div class="aside">
+                <h3>Insert vs delete</h3>
+                <p class="fineprint">Insert needs at most one single or double rotation. Delete may need rotations all the way up to the root, O(log n) of them.</p>
+              </div>
+            </div>
+            <div class="x-widget" id="w-avl">
+              <h3>AVL lab</h3>
+              <p class="fineprint">Under each node: h = height, then the balance factor.</p>
+              <div class="x-tree" id="avl-svg"></div>
+              <div class="x-row"><label>Key <input type="number" id="avl-v" value="25" min="0" max="999" /></label></div>
+              <div class="x-row">
+                <button class="btn" type="button" id="avl-ins">Insert</button>
+                <button class="btn" type="button" id="avl-del">Delete</button>
+                <button class="btn" type="button" id="avl-reset">Reset</button>
+              </div>
+              <div class="x-row">
+                <button class="btn" type="button" data-p="10,20,30">10,20,30 (RR)</button>
+                <button class="btn" type="button" data-p="30,20,10">30,20,10 (LL)</button>
+                <button class="btn" type="button" data-p="30,10,20">30,10,20 (LR)</button>
+                <button class="btn" type="button" data-p="10,30,20">10,30,20 (RL)</button>
+                <button class="btn" type="button" data-p="1..15">1..15</button>
+              </div>
+              <div class="x-out" id="avl-out" aria-live="polite"></div>
+            </div>
+            <div class="x-quiz">
+              <h3>Check yourself</h3>
+              <details><summary>Insert 10, 20, 30, 40, 50, 25 into an empty AVL tree. What does it look like?</summary><p>Root 30; left 20 with children 10 and 25; right 40 with right child 50.</p></details>
+              <details><summary>Maximum height of an AVL tree with 7 nodes?</summary><p>3, since N(3) = 7 and N(4) = 12.</p></details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Cheat sheet ============ -->
+        <section class="section" id="cheat" data-nav="Cheat sheet">
+          <div class="head">
+            <h2>Cheat sheet</h2>
+            <p class="head__sub">Worst-case costs unless marked.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Structure</th><th scope="col">Access</th><th scope="col">Search</th><th scope="col">Insert</th><th scope="col">Delete</th></tr></thead>
+              <tbody id="cheat-rows">
+                <tr><th scope="row">Array</th><td class="num">O(1)</td><td>O(n) <small>O(log n) sorted</small></td><td>O(n) <small>Amortized O(1) at end</small></td><td class="num">O(n)</td></tr>
+                <tr><th scope="row">Stack</th><td>O(1) <small>peek, top only</small></td><td class="muted">—</td><td>O(1) <small>push</small></td><td>O(1) <small>pop</small></td></tr>
+                <tr><th scope="row">Queue <small>Circular array or linked list</small></th><td>O(1) <small>front only</small></td><td class="muted">—</td><td>O(1) <small>enqueue</small></td><td>O(1) <small>dequeue</small></td></tr>
+                <tr><th scope="row">Circular deque</th><td>O(1) <small>getFront, getRear</small></td><td class="muted">—</td><td>O(1) <small>either end</small></td><td>O(1) <small>either end</small></td></tr>
+                <tr><th scope="row">Singly linked list</th><td class="num">O(n)</td><td class="num">O(n)</td><td>O(1) head <small>O(1) tail with tail pointer</small></td><td>O(1) head <small>O(n) tail</small></td></tr>
+                <tr><th scope="row">Doubly linked list</th><td class="num">O(n)</td><td class="num">O(n)</td><td>O(1) head <small>O(1) tail with tail pointer</small></td><td>O(1) <small>a given node</small></td></tr>
+                <tr><th scope="row">BST</th><td class="muted">—</td><td>O(n) <small>O(log n) average</small></td><td>O(n) <small>O(log n) average</small></td><td>O(n) <small>O(log n) average</small></td></tr>
+                <tr><th scope="row">AVL tree</th><td class="muted">—</td><td class="num">O(log n)</td><td>O(log n) <small>≤ 1 rotation</small></td><td>O(log n) <small>rotations up to root</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pair">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Algorithm</th><th scope="col">Time</th><th scope="col">Note</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Merge sort <small>Linked list</small></th><td class="num">Θ(n log n)</td><td>O(log n) space, stable</td></tr>
+                  <tr><th scope="row">Dynamic array append</th><td>O(1) <small>amortized</small></td><td>O(n) worst single op</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="aside">
+              <h3>Master theorem in 3 lines</h3>
+              <p class="x-math">T(n) = aT(n/b) + f(n), compare f with n^(log_b a):</p>
+              <ul>
+                <li>f smaller → <span class="x-math">Θ(n^(log_b a))</span></li>
+                <li>equal → <span class="x-math">Θ(n^(log_b a) · log n)</span></li>
+                <li>f bigger (+ regularity) → <span class="x-math">Θ(f(n))</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>Data Structures course review · all 13 topics.</p>
+        <nav aria-label="Back to sections" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script src="chart.js"></script>
+    <script src="datalabels.js"></script>
+    <script src="hark-charts.js"></script>
+    <script>
+      /* ---------- 1: Which structure? ---------- */
+      (function () {
+        var opts = ["Array", "Stack", "Queue", "Two stacks / Deque", "Linked list", "AVL / balanced BST"];
+        var items = [
+          { q: "Undo history in a text editor.", a: "Stack", why: "The last action is undone first: LIFO." },
+          { q: "Jobs waiting for a shared printer.", a: "Queue", why: "Jobs print in arrival order: FIFO." },
+          { q: "Browser back and forward buttons.", a: "Two stacks / Deque", why: "One stack holds pages behind you, the other pages ahead; a deque also works." },
+          { q: "A dictionary with frequent sorted lookups.", a: "AVL / balanced BST", why: "A balanced BST keeps keys ordered with O(log n) search, insert and delete." },
+          { q: "A playlist where songs are often inserted in the middle.", a: "Linked list", why: "Inserting at a known node is O(1), with no shifting." },
+          { q: "Reading the i-th element directly by index.", a: "Array", why: "Contiguous memory gives O(1) access by index." }
+        ];
+        var i = 0, q = document.getElementById("which-q"), box = document.getElementById("which-opts"), out = document.getElementById("which-out"), cnt = document.getElementById("which-count");
+        function show() {
+          var it = items[i];
+          cnt.textContent = "Scenario " + (i + 1) + " of " + items.length;
+          q.textContent = it.q;
+          out.className = "x-out"; out.textContent = "Pick the structure that fits best.";
+          box.innerHTML = "";
+          opts.forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "btn"; b.textContent = o; b.setAttribute("aria-pressed", "false");
+            b.onclick = function () {
+              box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+              b.setAttribute("aria-pressed", "true");
+              var ok = o === it.a;
+              out.className = "x-out " + (ok ? "x-good" : "x-bad");
+              out.textContent = (ok ? "Right. " : "Not quite — it's " + it.a + ". ") + it.why;
+            };
+            box.appendChild(b);
+          });
+        }
+        document.getElementById("which-next").onclick = function () { i = (i + 1) % items.length; show(); };
+        show();
+      })();
+
+      /* ---------- 2: Growth chart ---------- */
+      (function () {
+        var fns = [
+          { label: "log n", f: function (n) { return Math.log2(n); } },
+          { label: "n", f: function (n) { return n; } },
+          { label: "n log n", f: function (n) { return n * Math.log2(n); } },
+          { label: "n²", f: function (n) { return n * n; } },
+          { label: "2ⁿ", f: function (n) { return Math.pow(2, n); } }
+        ];
+        var range = document.getElementById("growth-n"), nv = document.getElementById("growth-nv"), logBox = document.getElementById("growth-log"), out = document.getElementById("growth-out"), boxes = document.getElementById("growth-boxes");
+        function pts(fn, max) { var a = []; for (var n = 1; n <= max; n++) a.push({ x: n, y: fn.f(n) }); return a; }
+        var fmt = function (v) { return v >= 1e7 ? v.toExponential(2).replace("e+", "×10^") : (Math.round(v * 100) / 100).toLocaleString(); };
+        var chart = new Chart(document.getElementById("growth-chart"), {
+          type: "line",
+          data: { datasets: fns.map(function (fn) { return { label: fn.label, data: pts(fn, 20) }; }) },
+          options: {
+            parsing: true,
+            scales: { x: { type: "linear", min: 1, max: 20 }, y: { type: "linear" } },
+            plugins: { tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + fmt(c.raw.y); } } } }
+          }
+        });
+        fns.forEach(function (fn, i) {
+          var l = document.createElement("label");
+          l.innerHTML = '<input type="checkbox" checked /> ' + fn.label;
+          l.firstChild.onchange = function (e) { chart.data.datasets[i].hidden = !e.target.checked; chart.update(); report(); };
+          boxes.appendChild(l);
+        });
+        function report() {
+          var m = +range.value;
+          out.innerHTML = "At n = " + m + ": " + fns.filter(function (fn, i) { return !chart.data.datasets[i].hidden; })
+            .map(function (fn) { return "<b>" + fn.label + "</b> = " + fmt(fn.f(m)); }).join(" · ");
+        }
+        function redraw() {
+          var m = +range.value; nv.textContent = m;
+          fns.forEach(function (fn, i) { chart.data.datasets[i].data = pts(fn, m); });
+          chart.options.scales.x.max = m;
+          chart.options.scales.y.type = logBox.checked ? "logarithmic" : "linear";
+          chart.update(); report();
+        }
+        range.oninput = redraw; logBox.onchange = redraw; report();
+      })();
+
+      /* ---------- 3: Loop step counter ---------- */
+      (function () {
+        var L2 = function (n) { return n <= 1 ? 0 : Math.ceil(Math.log2(n)); };
+        var snips = [
+          { name: "Single loop", code: "for i = 1..n:\n    count++", run: function (n) { var c = 0; for (var i = 1; i <= n; i++) c++; return c; }, pred: function (n) { return [n, "n"]; }, big: "Θ(n)" },
+          { name: "Nested n × n", code: "for i = 1..n:\n    for j = 1..n:\n        count++", run: function (n) { var c = 0; for (var i = 1; i <= n; i++) for (var j = 1; j <= n; j++) c++; return c; }, pred: function (n) { return [n * n, "n²"]; }, big: "Θ(n²)" },
+          { name: "Triangular j = 1..i", code: "for i = 1..n:\n    for j = 1..i:\n        count++", run: function (n) { var c = 0; for (var i = 1; i <= n; i++) for (var j = 1; j <= i; j++) c++; return c; }, pred: function (n) { return [n * (n + 1) / 2, "n(n+1)/2"]; }, big: "Θ(n²)" },
+          { name: "Doubling i *= 2", code: "i = 1\nwhile i < n:\n    i = i * 2\n    count++", run: function (n) { var c = 0; for (var i = 1; i < n; i *= 2) c++; return c; }, pred: function (n) { return [L2(n), "⌈log₂n⌉"]; }, big: "Θ(log n)" },
+          { name: "Outer n × inner doubling", code: "for i = 1..n:\n    j = 1\n    while j < n:\n        j = j * 2\n        count++", run: function (n) { var c = 0; for (var i = 1; i <= n; i++) for (var j = 1; j < n; j *= 2) c++; return c; }, pred: function (n) { return [n * L2(n), "n·⌈log₂n⌉"]; }, big: "Θ(n log n)" },
+          { name: "Inner j step i", code: "for i = 1..n:\n    for j = 1..n step i:\n        count++", run: function (n) { var c = 0; for (var i = 1; i <= n; i++) for (var j = 1; j <= n; j += i) c++; return c; }, pred: function (n) { var h = 0; for (var i = 1; i <= n; i++) h += 1 / i; return [Math.round(n * h), "n·H(n)"]; }, big: "Θ(n log n)" }
+        ];
+        var sel = document.getElementById("loop-sel"), code = document.getElementById("loop-code"), r = document.getElementById("loop-n"), nv = document.getElementById("loop-nv"), out = document.getElementById("loop-out");
+        snips.forEach(function (s, i) { var o = document.createElement("option"); o.value = i; o.textContent = s.name; sel.appendChild(o); });
+        function go() {
+          var s = snips[+sel.value], n = +r.value; nv.textContent = n;
+          code.textContent = s.code;
+          var c = s.run(n), p = s.pred(n);
+          out.innerHTML = "Counted <b>" + c.toLocaleString() + "</b> inner executions · Formula " + p[1] + " ≈ <b>" + p[0].toLocaleString() + "</b> · Class <b>" + s.big + "</b>";
+        }
+        sel.onchange = go; r.oninput = go; go();
+      })();
+
+      /* ---------- 4: Master theorem ---------- */
+      (function () {
+        var A = document.getElementById("m-a"), B = document.getElementById("m-b"), K = document.getElementById("m-k"), out = document.getElementById("m-out");
+        var r = function (x) { return Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : x.toFixed(3); };
+        var pw = function (e) { var s = r(e); return s === "0" ? "1" : s === "1" ? "n" : "n<sup>" + s + "</sup>"; };
+        function go() {
+          var a = +A.value, b = +B.value, k = +K.value;
+          if (!(a >= 1) || !(b > 1) || !(k >= 0)) { out.className = "x-out x-bad"; out.textContent = "Need a ≥ 1, b > 1 and k ≥ 0."; return; }
+          var p = Math.log(a) / Math.log(b), res, c;
+          if (Math.abs(k - p) < 1e-9) { c = "Case 2: f(n) = Θ(n^(log_b a))"; res = (pw(p) === "1" ? "" : pw(p) + " ") + "log n"; }
+          else if (k < p) { c = "Case 1: f(n) grows slower than n^(log_b a)"; res = pw(p); }
+          else { c = "Case 3: f(n) grows faster; regularity holds since a/bᵏ = " + r(a / Math.pow(b, k)) + " < 1"; res = pw(k); }
+          out.className = "x-out";
+          out.innerHTML = "log<sub>b</sub>a = log<sub>" + r(b) + "</sub>" + r(a) + " = <b>" + r(p) + "</b> vs k = <b>" + r(k) + "</b><br>" + c + "<br>T(n) = <b>Θ(" + res + ")</b>";
+        }
+        [A, B, K].forEach(function (el) { el.oninput = go; }); go();
+      })();
+
+      /* ---------- 5: Array playground ---------- */
+      (function () {
+        var CAP = 10, BASE = 1000, SZ = 4, init = [7, 3, 9, 1, 5], arr;
+        var cells = document.getElementById("arr-cells"), out = document.getElementById("arr-out"), V = document.getElementById("arr-v"), I = document.getElementById("arr-i");
+        function draw(hit, moved) {
+          cells.innerHTML = "";
+          for (var i = 0; i < CAP; i++) {
+            var d = document.createElement("div"), has = i < arr.length;
+            d.className = "x-cell" + (has ? "" : " is-empty") + (i === hit ? " is-hit" : "") + (moved && moved.indexOf(i) > -1 ? " is-moved" : "");
+            d.innerHTML = "<small>[" + i + "]</small><b>" + (has ? arr[i] : "·") + "</b><small>" + (BASE + i * SZ) + "</small>";
+            cells.appendChild(d);
+          }
+        }
+        function idx() { return Math.floor(+I.value); }
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t; }
+        function reset() { arr = init.slice(); draw(); say("Size " + arr.length + " of " + CAP + ". Try inserting at index 0 to see every element shift."); }
+        document.getElementById("arr-ins").onclick = function () {
+          var i = idx(), v = +V.value;
+          if (arr.length >= CAP) return say("Array is full (" + CAP + "/" + CAP + "). A dynamic array would double its capacity here.", true);
+          if (!(i >= 0 && i <= arr.length)) return say("Insert index must be 0–" + arr.length + " (no gaps).", true);
+          var s = arr.length - i; arr.splice(i, 0, v);
+          var m = []; for (var j = i + 1; j < arr.length; j++) m.push(j);
+          draw(i, m); say("Inserted " + v + " at [" + i + "]: <b>" + s + "</b> element" + (s === 1 ? "" : "s") + " shifted right. Size " + arr.length + ".");
+        };
+        document.getElementById("arr-del").onclick = function () {
+          var i = idx();
+          if (!(i >= 0 && i < arr.length)) return say(arr.length ? "Delete index must be 0–" + (arr.length - 1) + "." : "Array is empty.", true);
+          var v = arr.splice(i, 1)[0], s = arr.length - i;
+          var m = []; for (var j = i; j < arr.length; j++) m.push(j);
+          draw(-1, m); say("Deleted " + v + " from [" + i + "]: <b>" + s + "</b> element" + (s === 1 ? "" : "s") + " shifted left. Size " + arr.length + ".");
+        };
+        document.getElementById("arr-get").onclick = function () {
+          var i = idx();
+          if (!(i >= 0 && i < CAP)) return say("Index must be 0–" + (CAP - 1) + ".", true);
+          draw(i); say("A[" + i + "] = <b>" + (i < arr.length ? arr[i] : "empty") + "</b> · address = 1000 + " + i + "·4 = <b>" + (BASE + i * SZ) + "</b> · O(1), no scan.");
+        };
+        document.getElementById("arr-reset").onclick = reset;
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 6: Stack lab (visualizer + postfix evaluator) ---------- */
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var tabA = $("stk-tab-a"), tabB = $("stk-tab-b"), pA = $("stk-a"), pB = $("stk-b");
+        function tab(b) { tabA.setAttribute("aria-pressed", String(!b)); tabB.setAttribute("aria-pressed", String(b)); pA.hidden = b; pB.hidden = !b; }
+        tabA.onclick = function () { tab(false); }; tabB.onclick = function () { tab(true); };
+
+        var CAP = 8, s, cells = $("stk-cells"), out = $("stk-out"), V = $("stk-v");
+        function say(el, t, bad) { el.className = "x-out" + (bad ? " x-bad" : ""); el.innerHTML = t; }
+        function draw(hit) {
+          cells.innerHTML = "";
+          for (var i = 0; i < CAP; i++) {
+            var d = document.createElement("div"), has = i < s.length;
+            d.className = "x-cell" + (has ? "" : " is-empty") + (i === hit ? " is-hit" : "");
+            d.innerHTML = "<small>[" + i + "]" + (i === s.length - 1 ? " ← top" : "") + "</small><b>" + (has ? s[i] : "·") + "</b>";
+            cells.appendChild(d);
+          }
+        }
+        function reset() { s = [3, 8]; draw(); say(out, "top = " + (s.length - 1) + " · size " + s.length + ". Push until it overflows, or pop until it underflows."); }
+        $("stk-push").onclick = function () {
+          var v = +V.value;
+          if (s.length >= CAP) { draw(); return say(out, "Overflow: the stack is full (" + CAP + "/" + CAP + "). A dynamic array would grow here.", true); }
+          s.push(v); draw(s.length - 1);
+          say(out, "push(" + v + "): top = " + (s.length - 1) + ", size " + s.length + " · O(1)");
+        };
+        $("stk-pop").onclick = function () {
+          if (!s.length) { draw(); return say(out, "Underflow: pop on an empty stack.", true); }
+          var v = s.pop(); draw();
+          say(out, "pop() → <b>" + v + "</b> · top = " + (s.length - 1) + ", size " + s.length + " · O(1)");
+        };
+        $("stk-peek").onclick = function () {
+          if (!s.length) { draw(); return say(out, "Underflow: peek on an empty stack.", true); }
+          draw(s.length - 1); say(out, "peek() → <b>" + s[s.length - 1] + "</b> · the stack is unchanged · O(1)");
+        };
+        $("stk-reset").onclick = reset;
+        reset();
+
+        var inp = $("pf-in"), pst = $("pf-stack"), pout = $("pf-out"), toks, pos, st, done;
+        var sym = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+        var num = function (x) { return String(Math.round(x * 1e6) / 1e6); };
+        function drawSt(hit) {
+          pst.innerHTML = "";
+          if (!st.length) { pst.innerHTML = '<p class="fineprint">Stack is empty</p>'; return; }
+          st.forEach(function (v, i) {
+            var d = document.createElement("div");
+            d.className = "x-cell" + (i === hit ? " is-hit" : "");
+            d.innerHTML = "<small>" + (i === st.length - 1 ? "top" : "&nbsp;") + "</small><b>" + num(v) + "</b>";
+            pst.appendChild(d);
+          });
+        }
+        function load() {
+          toks = inp.value.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").trim().split(/\s+/).filter(Boolean);
+          pos = 0; st = []; done = !toks.length; drawSt();
+          say(pout, toks.length ? toks.length + " tokens loaded. Press Step." : "Type a postfix expression, such as 2 3 4 * +", !toks.length);
+        }
+        function fail(t) { done = true; drawSt(); say(pout, t, true); }
+        $("pf-step").onclick = function () {
+          if (done) return;
+          var t = toks[pos], head = "Token " + (pos + 1) + " of " + toks.length + ": <b>" + (sym[t] || t) + "</b> · ", msg;
+          if (t.length === 1 && sym[t]) {
+            if (st.length < 2) return fail(head + "operator needs two operands, but the stack holds " + st.length + ".");
+            var b = st.pop(), a = st.pop(), r;
+            if (t === "/" && b === 0) return fail(head + "division by zero.");
+            r = t === "+" ? a + b : t === "-" ? a - b : t === "*" ? a * b : a / b;
+            st.push(r);
+            msg = head + "pop b = " + num(b) + ", pop a = " + num(a) + ", push " + num(a) + " " + sym[t] + " " + num(b) + " = <b>" + num(r) + "</b>";
+          } else if (/^-?\d+(\.\d+)?$/.test(t)) {
+            st.push(+t); msg = head + "operand → push";
+          } else return fail(head + "not a number or + − * /.");
+          pos++; drawSt(st.length - 1);
+          if (pos === toks.length) {
+            done = true;
+            if (st.length === 1) msg += "<br>Result: <b>" + num(st[0]) + "</b>";
+            else return say(pout, msg + "<br>Ended with " + st.length + " values on the stack: too few operators.", true);
+          }
+          say(pout, msg);
+        };
+        $("pf-reset").onclick = load; inp.oninput = load;
+        load();
+      })();
+    </script>
+    <script>
+      /* ---------- 7: Circular queue ---------- */
+      (function () {
+        var CAP = 8, buf, front, rear, count, ringEl = document.getElementById("q-ring"), out = document.getElementById("q-out"), V = document.getElementById("q-v");
+        function draw(hit) {
+          ringEl.innerHTML = "";
+          for (var i = 0; i < CAP; i++) {
+            var a = (-90 + i * 360 / CAP) * Math.PI / 180, d = document.createElement("div"), m = [];
+            if (i === front) m.push("F"); if (i === rear) m.push("R");
+            d.className = "x-cell" + (buf[i] == null ? " is-empty" : "") + (i === hit ? " is-hit" : "");
+            d.style.left = 50 + 38 * Math.cos(a) + "%"; d.style.top = 50 + 38 * Math.sin(a) + "%";
+            d.innerHTML = "<small>[" + i + "]</small><b>" + (buf[i] == null ? "·" : buf[i]) + "</b><small>" + (m.join(" ") || "&nbsp;") + "</small>";
+            ringEl.appendChild(d);
+          }
+          var mid = document.createElement("p"); mid.className = "x-ring__mid";
+          mid.innerHTML = "<b>" + count + "/" + CAP + "</b>" + (count === 0 ? "Empty" : count === CAP ? "Full" : "count");
+          ringEl.appendChild(mid);
+        }
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t; }
+        function reset() {
+          buf = [null, null, null, null, null, 10, 20, 30]; front = 5; rear = 7; count = 3; draw();
+          say("front = 5, rear = 7, count = 3. The next enqueue wraps rear to index 0.");
+        }
+        document.getElementById("q-enq").onclick = function () {
+          if (count === CAP) { draw(); return say("Full: count = " + CAP + " = cap, so enqueue is refused.", true); }
+          var v = +V.value, old = rear;
+          rear = (rear + 1) % CAP; buf[rear] = v; count++; draw(rear);
+          say("enqueue(" + v + "): rear = (" + old + " + 1) % " + CAP + " = <b>" + rear + "</b> · count = " + count + " · O(1)");
+          V.value = v + 10;
+        };
+        document.getElementById("q-deq").onclick = function () {
+          if (count === 0) { draw(); return say("Empty: count = 0, nothing to dequeue.", true); }
+          var old = front, v = buf[front];
+          buf[front] = null; front = (front + 1) % CAP; count--; draw();
+          say("dequeue() → <b>" + v + "</b> · front = (" + old + " + 1) % " + CAP + " = <b>" + front + "</b> · count = " + count + " · O(1), no shifting");
+        };
+        document.getElementById("q-reset").onclick = reset;
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 8: Circular deque + palindrome check ---------- */
+      (function () {
+        var CAP = 8, buf, front, size, pal = false, ringEl = document.getElementById("dq-ring"), out = document.getElementById("dq-out"), V = document.getElementById("dq-v"), W = document.getElementById("pal-in");
+        var rear = function () { return (front + size - 1 + CAP) % CAP; };
+        function draw(hit) {
+          ringEl.innerHTML = "";
+          for (var i = 0; i < CAP; i++) {
+            var a = (-90 + i * 360 / CAP) * Math.PI / 180, d = document.createElement("div"), m = [];
+            if (i === front) m.push("F"); if (size && i === rear()) m.push("R");
+            d.className = "x-cell" + (buf[i] == null ? " is-empty" : "") + (hit && hit.indexOf(i) > -1 ? " is-hit" : "");
+            d.style.left = 50 + 38 * Math.cos(a) + "%"; d.style.top = 50 + 38 * Math.sin(a) + "%";
+            d.innerHTML = "<small>[" + i + "]</small><b>" + (buf[i] == null ? "·" : buf[i]) + "</b><small>" + (m.join(" ") || "&nbsp;") + "</small>";
+            ringEl.appendChild(d);
+          }
+          var mid = document.createElement("p"); mid.className = "x-ring__mid";
+          mid.innerHTML = "<b>" + size + "/" + CAP + "</b>front " + front + " · rear " + (size ? rear() : "—");
+          ringEl.appendChild(mid);
+        }
+        function state() { return "<br>front = " + front + " · rear = (front + size − 1) % " + CAP + " = " + (size ? rear() : "— (empty)") + " · size = " + size; }
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t + state(); }
+        function reset() { buf = [4, 5, 6, null, null, null, null, null]; front = 0; size = 3; pal = false; draw(); say("Push front from index 0 to watch the index wrap to 7."); }
+        function full() { if (size === CAP) { draw(); say("Full: size = " + CAP + ".", true); return true; } }
+        function empty() { if (size === 0) { draw(); say("Empty: size = 0.", true); return true; } }
+        document.getElementById("dq-pf").onclick = function () {
+          pal = false; if (full()) return;
+          var v = +V.value, old = front;
+          front = (front - 1 + CAP) % CAP; buf[front] = v; size++; draw([front]);
+          say("insertFront(" + v + "): front = (" + old + " − 1 + " + CAP + ") % " + CAP + " = <b>" + front + "</b>, store there, size++");
+        };
+        document.getElementById("dq-pb").onclick = function () {
+          pal = false; if (full()) return;
+          var v = +V.value, at = (front + size) % CAP, s0 = size;
+          buf[at] = v; size++; draw([at]);
+          say("insertRear(" + v + "): store at (" + front + " + " + s0 + ") % " + CAP + " = <b>" + at + "</b>, size++");
+        };
+        function popFront() { var v = buf[front], old = front; buf[front] = null; front = (front + 1) % CAP; size--; return [v, "front = (" + old + " + 1) % " + CAP + " = " + front]; }
+        function popBack() { var r = rear(), v = buf[r]; buf[r] = null; size--; return [v, "rear was index " + r + "; size−−"]; }
+        document.getElementById("dq-of").onclick = function () {
+          pal = false; if (empty()) return;
+          var r = popFront(); draw(); say("deleteFront() → <b>" + r[0] + "</b> · " + r[1]);
+        };
+        document.getElementById("dq-ob").onclick = function () {
+          pal = false; if (empty()) return;
+          var r = popBack(); draw(); say("deleteRear() → <b>" + r[0] + "</b> · " + r[1]);
+        };
+        document.getElementById("dq-reset").onclick = reset;
+        document.getElementById("pal-load").onclick = function () {
+          var w = W.value.toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (!w) return say("Type a word of up to 8 letters.", true);
+          w = w.slice(0, CAP);
+          buf = [null, null, null, null, null, null, null, null]; front = 0; size = 0;
+          for (var i = 0; i < w.length; i++) { buf[(front + size) % CAP] = w[i]; size++; }
+          pal = true; draw(); say("Loaded “" + w + "” with insertRear. Press Step to compare the ends.");
+        };
+        document.getElementById("pal-step").onclick = function () {
+          if (!pal) return say("Load a word first.", true);
+          if (size <= 1) { pal = false; draw(); return say("<span class=\"x-good\">Palindrome:</span> every pair matched" + (size ? " and one middle letter is left" : "") + "."); }
+          var f = rear(), hit = [front, f], a = buf[front], b = buf[f];
+          popFront(); popBack(); draw(hit);
+          if (a !== b) { pal = false; return say("popFront = <b>" + a + "</b>, popBack = <b>" + b + "</b>: mismatch. Not a palindrome.", true); }
+          say("popFront = <b>" + a + "</b>, popBack = <b>" + b + "</b>: match. Step again.");
+        };
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 9: Linked list lab ---------- */
+      (function () {
+        var MAX = 9, list, rev = -1, busy = false, box = document.getElementById("ll-box"), out = document.getElementById("ll-out"), V = document.getElementById("ll-v");
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t; }
+        function arrow(t) { var s = document.createElement("span"); s.className = t.length > 2 ? "x-null" : "x-arrow"; s.innerHTML = t; s.setAttribute("aria-hidden", "true"); box.appendChild(s); }
+        // o.hit: highlighted index; o.moved: changed index; rev >= 0: reversal in progress, nodes before rev already point back
+        function draw(o) {
+          o = o || {}; box.innerHTML = ""; var n = list.length, k = rev;
+          if (!n) { box.innerHTML = '<span class="x-null">head → null</span>'; return; }
+          if (k > 0) arrow("null ←");
+          for (var i = 0; i < n; i++) {
+            var lab = [];
+            if (k < 0) { if (i === 0) lab.push("head"); if (i === n - 1) lab.push("tail"); }
+            else { if (i === k - 1) lab.push("prev"); if (i === k) lab.push("cur"); if (i === k + 1) lab.push("next"); }
+            var d = document.createElement("div");
+            d.className = "x-cell" + (i === o.hit ? " is-hit" : "") + (i === o.moved ? " is-moved" : "");
+            d.innerHTML = "<small>" + (lab.join(" ") || "&nbsp;") + "</small><b>" + list[i] + "</b>";
+            box.appendChild(d);
+            if (i < n - 1) arrow(k < 0 || i >= k ? "→" : i < k - 1 ? "←" : "&nbsp;");
+            else if (k < 0 || i >= k) arrow("→ null");
+          }
+        }
+        function stopRev() { if (rev >= 0) { rev = -1; } }
+        function reset() { busy = false; rev = -1; list = [3, 9, 4, 7]; draw(); say("head = 3, tail = 7. Search walks node by node; reverse flips one arrow per step."); }
+        document.getElementById("ll-head").onclick = function () {
+          if (busy) return; stopRev();
+          if (list.length >= MAX) return say("The demo holds " + MAX + " nodes; delete one first.", true);
+          var v = +V.value; list.unshift(v); draw({ moved: 0 });
+          say("new.next = head; head = new → <b>" + v + "</b> is the head · O(1)");
+        };
+        document.getElementById("ll-tail").onclick = function () {
+          if (busy) return; stopRev();
+          if (list.length >= MAX) return say("The demo holds " + MAX + " nodes; delete one first.", true);
+          var v = +V.value; list.push(v); draw({ moved: list.length - 1 });
+          say("tail.next = new; tail = new → <b>" + v + "</b> is the tail · O(1) with a tail pointer");
+        };
+        document.getElementById("ll-del").onclick = function () {
+          if (busy) return; stopRev();
+          var v = +V.value, i = list.indexOf(v);
+          if (i < 0) { draw(); return say("Value " + v + " is not in the list (" + list.length + " nodes checked) · O(n)", true); }
+          list.splice(i, 1); draw();
+          if (i === 0) say("Deleted " + v + " at the head: head = head.next · O(1)");
+          else say("Deleted " + v + ": walked " + i + " step" + (i === 1 ? "" : "s") + " to find it, then prev.next = cur.next" + (i === list.length ? "; tail = prev" : "") + " · O(n)");
+        };
+        document.getElementById("ll-find").onclick = function () {
+          if (busy || !list.length) return; stopRev();
+          var v = +V.value, i = 0; busy = true;
+          (function tick() {
+            draw({ hit: i });
+            if (list[i] === v) { busy = false; return say("Found " + v + " at node " + (i + 1) + " after " + (i + 1) + " comparison" + (i ? "s" : "") + " · O(n)"); }
+            say("Visiting node " + (i + 1) + ": " + list[i] + " ≠ " + v + " → cur = cur.next");
+            if (++i >= list.length) { busy = false; draw(); return say("Reached null: " + v + " is not in the list after " + list.length + " comparisons · O(n)", true); }
+            setTimeout(tick, 550);
+          })();
+        };
+        document.getElementById("ll-rev").onclick = function () {
+          if (busy || !list.length) return;
+          var n = list.length;
+          if (rev < 0) { rev = 0; draw(); return say("Start: prev = null, cur = head (" + list[0] + "). Press Step to flip each arrow."); }
+          var k = rev, nx = k + 1 < n ? list[k + 1] : "null", pv = k > 0 ? list[k - 1] : "null";
+          rev = k + 1;
+          if (rev < n) { draw({ moved: k }); return say("next = cur.next (" + nx + "); cur.next = prev (" + pv + "); prev = " + list[k] + "; cur = " + nx); }
+          list.reverse(); rev = -1; draw({ moved: 0 });
+          say("Last flip: " + list[0] + ".next = " + pv + ". cur is null, so head = prev = <b>" + list[0] + "</b>. Reversed in O(n) time, O(1) space.");
+        };
+        document.getElementById("ll-reset").onclick = reset;
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 10: Merge sort, level by level ---------- */
+      (function () {
+        var box = document.getElementById("ms-box"), out = document.getElementById("ms-out"), stages, step, total;
+        function split(groups) {
+          var o = [];
+          groups.forEach(function (g) { if (g.length <= 1) o.push(g); else { var m = Math.ceil(g.length / 2); o.push(g.slice(0, m), g.slice(m)); } });
+          return o;
+        }
+        function merge(a, b) {
+          var r = [], i = 0, j = 0, c = 0;
+          while (i < a.length && j < b.length) { c++; if (a[i] <= b[j]) r.push(a[i++]); else r.push(b[j++]); }
+          return { list: r.concat(a.slice(i), b.slice(j)), cmp: c };
+        }
+        function build(arr) {
+          var levels = [[arr.slice()]];
+          while (levels[levels.length - 1].some(function (g) { return g.length > 1; })) levels.push(split(levels[levels.length - 1]));
+          stages = levels.map(function (g, k) { return { label: k ? "Split " + k : "Start", groups: g }; });
+          var sorted = levels[levels.length - 1];
+          for (var k = levels.length - 2; k >= 0; k--) {
+            var next = [], p = 0, cmp = 0;
+            levels[k].forEach(function (g) {
+              if (g.length <= 1) { next.push(sorted[p++]); return; }
+              var m = merge(sorted[p], sorted[p + 1]); p += 2; cmp += m.cmp; next.push(m.list);
+            });
+            sorted = next;
+            stages.push({ label: "Merge " + (levels.length - 1 - k), groups: sorted, cmp: cmp });
+          }
+        }
+        function draw() {
+          box.innerHTML = "";
+          for (var s = 0; s <= step; s++) {
+            var row = document.createElement("div"); row.className = "x-level" + (s === step ? " is-now" : "");
+            var h = '<small>' + stages[s].label + (stages[s].cmp != null ? " · " + stages[s].cmp + " cmp" : "") + "</small>";
+            stages[s].groups.forEach(function (g) { h += '<span class="x-group">' + g.map(function (v) { return "<span>" + v + "</span>"; }).join("") + "</span>"; });
+            row.innerHTML = h; box.appendChild(row);
+          }
+        }
+        function randomize() {
+          var a = []; for (var i = 0; i < 8; i++) a.push(1 + Math.floor(Math.random() * 99));
+          build(a); step = 0; total = 0; draw();
+          out.className = "x-out"; out.innerHTML = "8 nodes, unsorted. Step splits with slow/fast pointers, then merges level by level.";
+        }
+        document.getElementById("ms-step").onclick = function () {
+          if (step >= stages.length - 1) return randomize();
+          step++; draw(); var st = stages[step];
+          if (st.cmp == null) out.innerHTML = st.label + ": each list is cut after its middle node (slow.next = null)." + (step === 3 ? " Every sublist now has one node, the base case." : "");
+          else {
+            total += st.cmp;
+            out.innerHTML = st.label + ": " + st.cmp + " comparisons to merge neighbouring lists.";
+            if (step === stages.length - 1) { out.className = "x-out x-good"; out.innerHTML = "Sorted. Total comparisons: <b>" + total + "</b>, against n·log₂n = <b>24</b>. Press Step again for a new list."; }
+          }
+        };
+        document.getElementById("ms-rand").onclick = randomize;
+        randomize();
+      })();
+    </script>
+    <script>
+      /* ---------- 11: Dynamic array simulator ---------- */
+      (function () {
+        var MAX = 100, size, cap, total, last, costs, dbl = true, out = document.getElementById("am-out");
+        var bx2 = document.getElementById("am-x2"), bp1 = document.getElementById("am-p1");
+        var chart = new Chart(document.getElementById("am-chart"), {
+          type: "bar",
+          data: { labels: [], datasets: [{ label: "Cost", data: [] }] },
+          options: { plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (it) { return "Append #" + it[0].label; }, label: function (ctx) { return ctx.raw + " (writes + copies)"; } } } } },
+        });
+        function show() {
+          var n = costs.length;
+          chart.data.labels = costs.map(function (c, i) { return String(i + 1); });
+          chart.data.datasets[0].data = costs.slice();
+          chart.update();
+          out.className = "x-out";
+          out.innerHTML = "Size <b>" + size + "</b> · capacity <b>" + cap + "</b> · last op <b>" + (n ? last : "—") + "</b> · total <b>" + total + "</b> · average <b>" + (n ? (total / n).toFixed(2) : "—") + "</b> per op" +
+            (n ? (dbl ? "<br>Doubling: total stays under 3n, so the average stays below 3." : "<br>+1 growth: every append copies the whole array, so the average grows linearly.") : "");
+        }
+        function append(k) {
+          for (var i = 0; i < k && costs.length < MAX; i++) {
+            var c = 1;
+            if (size === cap) { c += size; cap = dbl ? cap * 2 : cap + 1; }
+            size++; total += c; last = c; costs.push(c);
+          }
+          show();
+          if (costs.length >= MAX) { out.className = "x-out x-bad"; out.innerHTML += "<br>The demo stops at " + MAX + " appends; press Reset."; }
+        }
+        function reset() { size = 0; cap = 1; total = 0; last = 0; costs = []; show(); }
+        function mode(d) { dbl = d; bx2.setAttribute("aria-pressed", d); bp1.setAttribute("aria-pressed", !d); reset(); }
+        bx2.onclick = function () { mode(true); };
+        bp1.onclick = function () { mode(false); };
+        document.getElementById("am-one").onclick = function () { append(1); };
+        document.getElementById("am-ten").onclick = function () { append(10); };
+        document.getElementById("am-reset").onclick = reset;
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 12: BST lab ---------- */
+      (function () {
+        var MAX = 15, root, timer, wrap = document.getElementById("bst-svg"), out = document.getElementById("bst-out"), V = document.getElementById("bst-v");
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t; }
+        function count(n) { return n ? 1 + count(n.l) + count(n.r) : 0; }
+        function height(n) { return n ? 1 + Math.max(height(n.l), height(n.r)) : -1; }
+        function insert(k) {
+          if (!root) { root = { k: k, l: null, r: null }; return true; }
+          var n = root;
+          for (;;) {
+            if (k === n.k) return false;
+            var s = k < n.k ? "l" : "r";
+            if (!n[s]) { n[s] = { k: k, l: null, r: null }; return true; }
+            n = n[s];
+          }
+        }
+        function del(n, k, info) {
+          if (!n) return null;
+          if (k < n.k) { n.l = del(n.l, k, info); return n; }
+          if (k > n.k) { n.r = del(n.r, k, info); return n; }
+          info.found = true;
+          if (!n.l && !n.r) { info.c = info.c || "Leaf: removed it."; return null; }
+          if (!n.l || !n.r) { var ch = n.l || n.r; info.c = info.c || "One child: spliced " + ch.k + " up into its place."; return ch; }
+          var s = n.r; while (s.l) s = s.l;
+          info.c = "Two children: copied inorder successor " + s.k + " into the node, then deleted " + s.k + " from the right subtree.";
+          n.k = s.k; n.r = del(n.r, s.k, info); return n;
+        }
+        function draw(o) {
+          o = o || {};
+          var nodes = [], i = 0, SP = 48, ROW = 58, R = 18, maxD = 0;
+          (function walk(n, d) { if (!n) return; walk(n.l, d + 1); n._x = i++; n._d = d; maxD = Math.max(maxD, d); nodes.push(n); walk(n.r, d + 1); })(root, 0);
+          var W = Math.max(nodes.length * SP, 280), off = (W - nodes.length * SP) / 2 + SP / 2, H = (maxD + 1) * ROW + 16;
+          function X(n) { return off + n._x * SP; } function Y(n) { return 30 + n._d * ROW; }
+          if (!nodes.length) { wrap.innerHTML = '<svg width="280" height="60" viewBox="0 0 280 60"><text class="x-empty" x="140" y="30">Empty tree</text></svg>'; return; }
+          var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Binary search tree">';
+          nodes.forEach(function (n) { ["l", "r"].forEach(function (c) { if (n[c]) s += '<line x1="' + X(n) + '" y1="' + Y(n) + '" x2="' + X(n[c]) + '" y2="' + Y(n[c]) + '"/>'; }); });
+          nodes.forEach(function (n) {
+            var cls = n === o.hit ? "is-hit" : o.path && o.path.indexOf(n) >= 0 ? "is-path" : "";
+            s += '<g class="' + cls + '"><circle cx="' + X(n) + '" cy="' + Y(n) + '" r="' + R + '"/><text class="x-k" x="' + X(n) + '" y="' + Y(n) + '">' + n.k + "</text>";
+            if (o.order && o.order.has(n)) s += '<text class="x-o" x="' + (X(n) + R + 4) + '" y="' + (Y(n) - R + 2) + '">' + o.order.get(n) + "</text>";
+            s += "</g>";
+          });
+          wrap.innerHTML = s + "</svg>";
+        }
+        function stop() { clearTimeout(timer); }
+        function fill(keys) { root = null; keys.forEach(insert); }
+        function reset() { stop(); fill([50, 30, 70, 20, 40, 60, 80]); draw(); say("Preloaded with 50, 30, 70, 20, 40, 60, 80 · height " + height(root) + "."); }
+        document.getElementById("bst-ins").onclick = function () {
+          stop(); var k = +V.value;
+          if (count(root) >= MAX) return say("The demo holds " + MAX + " nodes; delete one first.", true);
+          if (!insert(k)) { draw(); return say(k + " is already in the tree.", true); }
+          var path = [], n = root; while (n.k !== k) { path.push(n); n = k < n.k ? n.l : n.r; }
+          draw({ hit: n, path: path }); say("Inserted " + k + " after " + path.length + " comparison" + (path.length === 1 ? "" : "s") + " · height " + height(root));
+        };
+        document.getElementById("bst-del").onclick = function () {
+          stop(); var k = +V.value, info = {};
+          root = del(root, k, info); draw();
+          if (!info.found) return say(k + " is not in the tree.", true);
+          say("Deleted " + k + ". " + info.c + " · height " + height(root));
+        };
+        document.getElementById("bst-find").onclick = function () {
+          stop(); var k = +V.value, n = root, path = [];
+          (function tick() {
+            if (!n) { draw({ path: path }); return say("Fell off the tree: " + k + " is not here, after " + path.length + " comparisons · O(h)", true); }
+            if (n.k === k) { draw({ hit: n, path: path }); return say("Found " + k + " after " + (path.length + 1) + " comparison" + (path.length ? "s" : "") + " · O(h), h = " + height(root)); }
+            path.push(n); draw({ path: path }); say(k + (k < n.k ? " < " : " > ") + n.k + " → go " + (k < n.k ? "left" : "right"));
+            n = k < n.k ? n.l : n.r; timer = setTimeout(tick, 550);
+          })();
+        };
+        var names = { in: "Inorder", pre: "Preorder", post: "Postorder", level: "Level-order" };
+        document.querySelectorAll("#w-bst [data-t]").forEach(function (b) {
+          b.onclick = function () {
+            stop(); var t = b.getAttribute("data-t"), seq = [];
+            if (t === "level") { var q = root ? [root] : []; while (q.length) { var n = q.shift(); seq.push(n); if (n.l) q.push(n.l); if (n.r) q.push(n.r); } }
+            else (function walk(n) { if (!n) return; if (t === "pre") seq.push(n); walk(n.l); if (t === "in") seq.push(n); walk(n.r); if (t === "post") seq.push(n); })(root);
+            if (!seq.length) return say("The tree is empty.", true);
+            var order = new Map(), i = 0;
+            (function tick() {
+              order.set(seq[i], i + 1); draw({ hit: seq[i], order: order });
+              say(names[t] + ": " + seq.slice(0, i + 1).map(function (n) { return n.k; }).join(" "));
+              if (++i < seq.length) timer = setTimeout(tick, 450);
+              else if (t === "in") out.innerHTML += " · sorted, as inorder of a BST always is";
+            })();
+          };
+        });
+        document.getElementById("bst-chain").onclick = function () {
+          stop(); fill([1, 2, 3, 4, 5, 6, 7]); draw();
+          say("Sorted inserts build a chain: 7 nodes, height <b>" + height(root) + "</b>, so search is O(n). A balanced tree would have height 2.");
+        };
+        document.getElementById("bst-reset").onclick = reset;
+        reset();
+      })();
+    </script>
+    <script>
+      /* ---------- 13: AVL lab ---------- */
+      (function () {
+        var MAX = 20, root = null, wrap = document.getElementById("avl-svg"), out = document.getElementById("avl-out"), V = document.getElementById("avl-v");
+        function say(t, bad) { out.className = "x-out" + (bad ? " x-bad" : ""); out.innerHTML = t; }
+        function h(n) { return n ? n.h : -1; }
+        function upd(n) { n.h = 1 + Math.max(h(n.l), h(n.r)); }
+        function bf(n) { return h(n.l) - h(n.r); }
+        function count(n) { return n ? 1 + count(n.l) + count(n.r) : 0; }
+        function rotR(y) { var x = y.l; y.l = x.r; x.r = y; upd(y); upd(x); return x; }
+        function rotL(x) { var y = x.r; x.r = y.l; y.l = x; upd(x); upd(y); return y; }
+        function bal(n, log) {
+          upd(n); var b = bf(n);
+          if (b > 1) { log.push({ c: bf(n.l) >= 0 ? "LL" : "LR", z: n.k, b: b }); if (bf(n.l) < 0) n.l = rotL(n.l); return rotR(n); }
+          if (b < -1) { log.push({ c: bf(n.r) <= 0 ? "RR" : "RL", z: n.k, b: b }); if (bf(n.r) > 0) n.r = rotR(n.r); return rotL(n); }
+          return n;
+        }
+        function ins(n, k, log) {
+          if (!n) { log.added = true; return { k: k, h: 0, l: null, r: null }; }
+          if (k < n.k) n.l = ins(n.l, k, log); else if (k > n.k) n.r = ins(n.r, k, log); else return n;
+          return bal(n, log);
+        }
+        function del(n, k, log) {
+          if (!n) return null;
+          if (k < n.k) n.l = del(n.l, k, log);
+          else if (k > n.k) n.r = del(n.r, k, log);
+          else {
+            log.found = true;
+            if (!n.l || !n.r) return n.l || n.r;
+            var s = n.r; while (s.l) s = s.l; n.k = s.k; n.r = del(n.r, s.k, log);
+          }
+          return bal(n, log);
+        }
+        var fix = { LL: "right rotate z", RR: "left rotate z", LR: "left rotate z.left, then right rotate z", RL: "right rotate z.right, then left rotate z" };
+        function describe(log) {
+          return log.map(function (r) { return "<b>" + r.c + "</b> case at " + r.z + " (BF " + (r.b > 0 ? "+" : "") + r.b + "): " + fix[r.c].replace(/z/g, r.z) + "."; }).join("<br>");
+        }
+        function draw(mark) {
+          var nodes = [], i = 0, SP = 60, ROW = 64, R = 18, maxD = 0;
+          (function walk(n, d) { if (!n) return; walk(n.l, d + 1); n._x = i++; n._d = d; maxD = Math.max(maxD, d); nodes.push(n); walk(n.r, d + 1); })(root, 0);
+          if (!nodes.length) { wrap.innerHTML = '<svg width="280" height="60" viewBox="0 0 280 60"><text class="x-empty" x="140" y="30">Empty tree</text></svg>'; return; }
+          var W = Math.max(nodes.length * SP, 280), off = (W - nodes.length * SP) / 2 + SP / 2, H = (maxD + 1) * ROW + 24;
+          function X(n) { return off + n._x * SP; } function Y(n) { return 28 + n._d * ROW; }
+          var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="AVL tree with heights and balance factors">';
+          nodes.forEach(function (n) { ["l", "r"].forEach(function (c) { if (n[c]) s += '<line x1="' + X(n) + '" y1="' + Y(n) + '" x2="' + X(n[c]) + '" y2="' + Y(n[c]) + '"/>'; }); });
+          nodes.forEach(function (n) {
+            var b = bf(n);
+            s += '<g class="' + (mark && mark.indexOf(n.k) >= 0 ? "is-bad" : "") + '"><circle cx="' + X(n) + '" cy="' + Y(n) + '" r="' + R + '"/><text class="x-k" x="' + X(n) + '" y="' + Y(n) + '">' + n.k + "</text>" +
+              '<text class="x-s" x="' + X(n) + '" y="' + (Y(n) + R + 11) + '">h' + n.h + " · " + (b > 0 ? "+" : "") + b + "</text></g>";
+          });
+          wrap.innerHTML = s + "</svg>";
+        }
+        function insert(k) {
+          if (count(root) >= MAX) { say("The demo holds " + MAX + " nodes; delete one or reset.", true); return; }
+          var log = []; root = ins(root, k, log);
+          if (!log.added) { draw(); return say(k + " is already in the tree.", true); }
+          draw(log.map(function (r) { return r.z; }));
+          say("Inserted " + k + ". " + (log.length ? describe(log) + " Node " + log[0].z + " is outlined." : "No rotation needed.") + " · height " + h(root));
+        }
+        document.getElementById("avl-ins").onclick = function () { insert(+V.value); };
+        document.getElementById("avl-del").onclick = function () {
+          var k = +V.value, log = []; root = del(root, k, log);
+          if (!log.found) { draw(); return say(k + " is not in the tree.", true); }
+          draw(log.map(function (r) { return r.z; }));
+          say("Deleted " + k + ". " + (log.length ? describe(log) : "No rotation needed.") + " · height " + h(root));
+        };
+        document.getElementById("avl-reset").onclick = function () { root = null; draw(); say("Empty tree. Insert keys or try a preset."); };
+        document.querySelectorAll("#w-avl [data-p]").forEach(function (b) {
+          b.onclick = function () {
+            var p = b.getAttribute("data-p"), keys = p === "1..15" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] : p.split(",").map(Number), log = [];
+            root = null; keys.forEach(function (k) { root = ins(root, k, log); });
+            draw(p === "1..15" ? [] : log.map(function (r) { return r.z; }));
+            if (p === "1..15") say("Inserted 1..15 in order with " + log.length + " rotations.<br>AVL height <b>" + h(root) + "</b> · plain BST height <b>14</b> (a chain).");
+            else say("Inserted " + keys.join(", ") + ". " + describe(log) + " Root is now " + root.k + ".");
+          };
+        });
+        root = null; draw(); say("Empty tree. Insert keys or try a preset.");
+      })();
+    </script>
+  </body>
+</html>
